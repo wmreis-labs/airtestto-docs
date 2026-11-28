@@ -55,9 +55,9 @@ paths:
           description: "Resposta da função serviceKeys"
         '401':
           description: Sem sessão
-  "/platform-admin/admin/service-keys/catalog":
+  "/platform-admin/admin/service-keys/accesses":
     get:
-      operationId: "serviceKeys_get"
+      operationId: "serviceKeys_get_4"
       summary: "serviceKeys"
       description: "Exige sessão. Função serviceKeys."
       tags:
@@ -78,7 +78,29 @@ paths:
           description: "Resposta da função serviceKeys"
         '401':
           description: Sem sessão
-  "/platform-admin/admin/service-keys/{id}":
+    post:
+      operationId: "serviceKeys_post_3"
+      summary: "serviceKeys"
+      description: "Exige sessão. Função serviceKeys."
+      tags:
+        - "Admin da plataforma"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função serviceKeys"
+        '401':
+          description: Sem sessão
+  "/platform-admin/admin/service-keys/accesses/{id}":
     patch:
       operationId: "serviceKeys_patch"
       summary: "serviceKeys"
@@ -106,9 +128,110 @@ paths:
           description: "Resposta da função serviceKeys"
         '401':
           description: Sem sessão
+    delete:
+      operationId: "serviceKeys_delete"
+      summary: "serviceKeys"
+      description: "Exige sessão. Função serviceKeys."
+      tags:
+        - "Admin da plataforma"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função serviceKeys"
+        '401':
+          description: Sem sessão
+  "/platform-admin/admin/service-keys/catalog":
+    get:
+      operationId: "serviceKeys_get"
+      summary: "serviceKeys"
+      description: "Exige sessão. Função serviceKeys."
+      tags:
+        - "Admin da plataforma"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função serviceKeys"
+        '401':
+          description: Sem sessão
+  "/platform-admin/admin/service-keys/route-groups":
+    get:
+      operationId: "serviceKeys_get_3"
+      summary: "serviceKeys"
+      description: "Exige sessão. Função serviceKeys."
+      tags:
+        - "Admin da plataforma"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função serviceKeys"
+        '401':
+          description: Sem sessão
+  "/platform-admin/admin/service-keys/{id}":
+    patch:
+      operationId: "serviceKeys_patch_3"
+      summary: "serviceKeys"
+      description: "Exige sessão. Função serviceKeys."
+      tags:
+        - "Admin da plataforma"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função serviceKeys"
+        '401':
+          description: Sem sessão
   "/platform-admin/admin/service-keys/{id}/revoke":
     post:
-      operationId: "serviceKeys_post_3"
+      operationId: "serviceKeys_post_4"
       summary: "serviceKeys"
       description: "Exige sessão. Função serviceKeys."
       tags:

@@ -953,6 +953,118 @@ paths:
           description: "Resposta da função patchOrderDiscounts"
         '401':
           description: Sem sessão
+  "/sales/orders/{id}/fiscal/nfe":
+    post:
+      operationId: "emitNfe"
+      summary: "emitNfe"
+      description: "Exige sessão. Função emitNfe."
+      tags:
+        - "Vendas"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função emitNfe"
+        '401':
+          description: Sem sessão
+  "/sales/orders/{id}/fiscal/nfe/cancel":
+    post:
+      operationId: "cancelNfe"
+      summary: "cancelNfe"
+      description: "Exige sessão. Função cancelNfe."
+      tags:
+        - "Vendas"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função cancelNfe"
+        '401':
+          description: Sem sessão
+  "/sales/orders/{id}/fiscal/nfe/correction":
+    post:
+      operationId: "correctNfe"
+      summary: "correctNfe"
+      description: "Exige sessão. Função correctNfe."
+      tags:
+        - "Vendas"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função correctNfe"
+        '401':
+          description: Sem sessão
+  "/sales/orders/{id}/fiscal/nfe/files":
+    get:
+      operationId: "fiscalFiles"
+      summary: "fiscalFiles"
+      description: "Exige sessão. Função fiscalFiles."
+      tags:
+        - "Vendas"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função fiscalFiles"
+        '401':
+          description: Sem sessão
   "/sales/orders/{id}/items":
     patch:
       operationId: "patchOrderItems"

@@ -419,6 +419,29 @@ paths:
           description: "Resposta da função putIntegration"
         '401':
           description: Sem sessão
+  "/ato-console/outbound":
+    post:
+      operationId: "sendOutbound"
+      summary: "sendOutbound"
+      description: "Exige sessão. Função sendOutbound."
+      tags:
+        - "Console do ATO"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função sendOutbound"
+        '401':
+          description: Sem sessão
   "/ato-console/people":
     get:
       operationId: "listPeople"

@@ -15,7 +15,7 @@
     "slug": "ato-console",
     "title": "Console do ATO",
     "file": "ato-console.yaml",
-    "routes": 33
+    "routes": 34
   },
   {
     "slug": "bank",
@@ -40,6 +40,12 @@
     "title": "Entregas",
     "file": "delivery.yaml",
     "routes": 9
+  },
+  {
+    "slug": "emitto",
+    "title": "Emitto",
+    "file": "emitto.yaml",
+    "routes": 5
   },
   {
     "slug": "financial",
@@ -75,7 +81,7 @@
     "slug": "platform-admin",
     "title": "Admin da plataforma",
     "file": "platform-admin.yaml",
-    "routes": 17
+    "routes": 22
   },
   {
     "slug": "product",
@@ -87,7 +93,7 @@
     "slug": "sales",
     "title": "Vendas",
     "file": "sales.yaml",
-    "routes": 41
+    "routes": 45
   },
   {
     "slug": "tax",

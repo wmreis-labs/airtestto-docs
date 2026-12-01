@@ -104,6 +104,7 @@ nav:
           - Acesso ao DynamoDB: mudancas/design/2026-10-12-acesso-dynamodb.md
           - Fases do acesso: mudancas/design/2026-10-13-fases-acesso-dynamodb.md
           - Chave de serviço: mudancas/design/2026-11-25-chave-de-servico.md
+          - Contrato pelo WhatsApp do ATO: mudancas/design/2026-12-01-contrato-pelo-whatsapp-do-ato.md
       - PRDs: mudancas/prd/index.md
   - Setup:
       - Visão geral: setup/index.md

@@ -46,20 +46,19 @@ O handler registra no log `contractId`, status do contrato, modelo e resultado. 
 
 ## Registro do envio
 
-O contrato guarda cada envio e o status que a Meta devolve. O ATO continua sem ler o contrato e o contrato sem ler a conversa.
+O contrato guarda cada envio e o status que a Meta devolve. O ATO continua sem ler o contrato e o contrato sem ler a conversa. Não há evento novo: o status já sai do `ato-channel`.
 
-1. O contrato manda `reference: { "type": "contract", "id": "<contractId>" }` em `POST /ato-console/outbound`.
-2. O ATO grava a referência na mensagem e no ponteiro da wamid. A resposta 201 traz `data.message.messageId`.
-3. O contrato grava o envio em `whatsappSends`, um mapa pelo id: o `messageId` do ATO quando enviou, um id novo quando não enviou.
-4. Quando o webhook da Meta muda o status de uma mensagem com referência, o consumer do ATO publica `ato.outbound.status` no `system-message-topic`.
-5. A fila `contract-ato-status` assina esse evento. O consumer do contrato atualiza o status do envio, só no contrato da mesma empresa e sem regredir (lida não volta a entregue).
+1. O 201 de `POST /ato-console/outbound` traz o `wamid` da mensagem em `data.message.wamid`.
+2. O contrato grava o envio em `whatsappSends`, um mapa pelo `wamid` (id novo quando não enviou), e o ponteiro `wamid` → contrato e empresa numa tabela do contrato, com TTL de 30 dias.
+3. O `ato-channel` já publica `ato.channel.status.update` no `system-message-topic`, com atributos `domain=ato`, `type`, `tenantId` e `wamid` e payload com `status` (`sent`, `delivered`, `read`, `failed`) e `errorTitle` na falha.
+4. A fila `contract-whatsapp-status` assina `domain=ato` e `type=ato.channel.status.update`. O consumer acha o contrato pelo ponteiro, confere a empresa e atualiza o status sem regredir (lida não volta a entregue). `wamid` que não é de contrato é ignorado.
 
 Registro no contrato:
 
 ```json
 {
   "whatsappSends": {
-    "<id>": {
+    "<wamid>": {
       "at": "2026-12-02T09:40:00.000Z",
       "stage": "draft",
       "result": "sent",
@@ -72,21 +71,6 @@ Registro no contrato:
 ```
 
 `result` é `sent`, `not_sent` (com `motivo` `sem_chave` ou `janela_fechada`) ou `failed`. `deliveryStatus` é `sent`, `delivered`, `read` ou `failed` (com `deliveryError`). `GET /contract/{id}` devolve o mapa.
-
-Evento `ato.outbound.status`, atributos `domain=ato`, `type=ato.outbound.status` e `tenantId`:
-
-```json
-{
-  "payload": {
-    "tenantId": "miralis",
-    "reference": { "type": "contract", "id": "<contractId>" },
-    "messageId": "<id da mensagem no ATO>",
-    "status": "delivered",
-    "error": null,
-    "at": "2026-12-02T09:40:30.000Z"
-  }
-}
-```
 
 ## Modelos na Meta
 

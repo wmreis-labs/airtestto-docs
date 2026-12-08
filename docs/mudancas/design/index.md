@@ -52,6 +52,7 @@ Estes textos nasceram como desenho de contrato, antes desta prateleira existir. 
 | Apuração de impostos (`tax`) e receita do extrato | Em revisão | [Impostos dos imóveis](2026-11-21-apuracao-impostos-tax.md) |
 | Chave de serviço | Vigente | [Chave de serviço](2026-11-25-chave-de-servico.md) |
 | Contrato pelo WhatsApp do ATO | Vigente | [Contrato pelo WhatsApp do ATO](2026-12-01-contrato-pelo-whatsapp-do-ato.md) |
+| Contrato reabre a assinatura e não duplica o evento | Vigente | [Reabre assinatura](2026-12-07-contrato-reabre-assinatura.md) |
 | Atributos do cadastro | Vigente | [Atributos do cadastro](2026-10-11-atributos-cadastro.md) |
 | Acesso ao DynamoDB | Vigente | [Acesso ao DynamoDB](2026-10-12-acesso-dynamodb.md) |
 | Fases do acesso ao DynamoDB | Vigente | [Fases do acesso](2026-10-13-fases-acesso-dynamodb.md) |

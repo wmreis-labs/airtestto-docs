@@ -1,0 +1,114 @@
+# Design: caixa com o histórico do v7 e a coleta da Pluggy
+
+**Status:** vigente
+**Data:** 2026-12-10
+**ADR:** [caixa recebe o histórico do v7 e se mantém pela Pluggy](https://wmreis-labs.github.io/wmreis-docs/mudancas/adr/2026-12-10-caixa-pela-pluggy/)
+**PRD:** [caixa pessoal e profissional](https://wmreis-labs.github.io/wmreis-docs/mudancas/prd/2026-09-27-caixa-pessoal-profissional/)
+**Feature:** [airtestto #543](https://github.com/wmreis-labs/airtestto/issues/543)
+
+## Objetivo
+
+O `cashbook` passa a guardar o caixa no nível do SQLite v7: grupo, categoria, favorecido, evidência, parcela e os estados do cartão. O histórico do v7 entra uma vez. A partir daí, a Pluggy mantém as contas pessoais em dia sem upload. A API entrega o extrato filtrado, o painel por grupo, a revisão com evidência e as contas com saldo e conexão.
+
+## Fora deste desenho
+
+As telas estão em [Caixa pela Pluggy no admin](https://wmreis-labs.github.io/admin-docs/mudancas/design/2026-12-10-caixa-pluggy-admin/). A conta do `bank` e o vínculo com o livro continuam em [Conta do bank](2026-10-18-conta-bank-cashbook.md). A coleta do Inter continua como está. O lembrete continua em [Lembrete](2026-10-17-lembrete-cashbook.md). Webhook, alerta de consentimento e conciliação das contas a vencer ficam para depois (ver Próximos cortes). `financial` continua sendo o razão de imóvel e não recebe caixa pessoal.
+
+## Fluxo
+
+### Fase A: histórico e telas
+
+1. O movimento e a regra ganham os campos novos (ver Dados). Movimento antigo continua legível.
+2. Um script local lê o SQLite v7 em modo só leitura e grava pela carga do histórico, em lotes de até 2.000 linhas. Ele mapeia as dez contas do v7 para as contas do `cashbook` e leva:
+    - todos os lançamentos, inclusive as duplicatas, que ficam fora do painel;
+    - o id da Pluggy (`fitid` com prefixo `pluggy:`) e, nas duplicatas, o lançamento original, que o v7 só registra no texto da evidência;
+    - as situações do cartão;
+    - as regras que se aplicam. A regra cujo padrão é um texto descritivo, e não um trecho da descrição, vai para a revisão;
+    - os lembretes ativos, no formato do `Lembrete` que já existe.
+3. `--dry-run` desfaz tudo e imprime, por mês e livro, receita, despesa e resultado do v7 (`vw_decisao`) ao lado do que a API devolve.
+4. O upload ganha o parser da fatura PDF do cartão Inter. É a única fonte do cartão da WMREIS.
+
+### Fase B: coleta pela Pluggy
+
+1. O Milton registra cada conexão do Meu Pluggy pelo identificador (`itemId`), copiado do painel da Pluggy, porque o Meu Pluggy não lista itens pela API. O registro busca as contas do item e liga cada uma a uma conta do `bank` com provedor `PLUGGY` e a uma conta do `cashbook` no livro Milton. Conta que já existe é reaproveitada.
+2. A cada 6 horas, a Lambda do pacote `pluggy` lê as conexões ativas. Para cada conta: saldo, e transações de `/v2/transactions` com cursor numa janela móvel de 30 dias. Publica `TRANSACTIONS_CAPTURED` e `BALANCE_CAPTURED` com `bankProvider = PLUGGY` nas filas do `bank` e do `cashbook`. Falha de uma conexão não para as outras. A execução registra só contagens: conexões lidas, transações novas e erros.
+3. O mapper `PLUGGY` do `bank` normaliza:
+    - o sinal do cartão;
+    - a data no fuso de Brasília;
+    - o valor na moeda da conta (`amountInAccountCurrency`) quando a compra foi em dólar;
+    - pendente ou efetivado;
+    - a parcela (`creditCardMetadata`);
+    - fatura aberta ou do próximo ciclo.
+4. O `cashbook` procura o movimento pelo id da Pluggy. Achou: atualiza o mesmo movimento, inclusive a data e a descrição de um pendente que efetivou. Não achou: tenta casar com o histórico (ver Casamento). Sem par: classifica e grava.
+5. Reler agora chama a mesma leitura para uma conexão. O Meu Pluggy atualiza os itens sozinho a cada 24 horas e não aceita atualização manual; o botão não pede atualização ao banco.
+
+### Casamento
+
+O id da Pluggy resolve o que já tem vínculo gravado pela carga. Sem vínculo, o casamento usa, por conta, um multiconjunto de data, valor e número da parcela, que é o método que o importador do v7 já usa entre arquivos. A conta corrente casa na mesma data. O cartão aceita janela maior, porque o arquivo põe a parcela no mês da compra e a Pluggy no mês da parcela. O lançamento de arquivo continua o original, e o da Pluggy fica duplicata com o vínculo.
+
+### Classificação
+
+A ordem é:
+
+1. Regra gravada pela pessoa.
+2. Favorecido já classificado: mesma contraparte por CPF/CNPJ ou nome.
+3. Evidência da Pluggy: CNPJ e CNAE do estabelecimento, MCC do cartão, categoria e contraparte do Pix.
+4. Heurística atual.
+5. Revisão, quando a confiança fica abaixo do mínimo.
+
+Cada movimento grava a fonte da classificação. O v7 confirmado é o conjunto de teste: a meta é acertar tipo e grupo em pelo menos 95%. Nome de loja e de pessoa é dado da regra, não código.
+
+## Contrato
+
+Rotas novas ou alteradas regeneram o OpenAPI no mesmo commit da stack e são copiadas para este site.
+
+- `POST /cashbook/historico`: aceita os campos novos do movimento, as situações do cartão, `duplicata`, o id da Pluggy e o vínculo com o lançamento original. Aceita regras e lembretes numa carga separada. Continua com até 2.000 linhas por chamada e anos de 2024 a 2027.
+- `GET /cashbook/movimentos`: `livro` e `mes` deixam de ser obrigatórios. Filtros: `livro`, `conta`, `de`, `ate`, `tipo`, `grupo`, `categoria`, `situacao`, `q` (texto) e faixa de valor, com `cursor`. Devolve os itens e os totais de entrada e saída do filtro. Duplicata fica fora, a menos que o filtro peça.
+- `GET /cashbook/painel`: além do que já devolve, traz receita e despesa por grupo e categoria, por mês e livro. A classificar, Pix para pessoas e Entradas sem origem ficam em blocos próprios. Interno, retirada, fatura, investimento, patrimonial e empréstimo continuam fora do resultado.
+- `GET /cashbook/revisao`: lista o que está em revisão e o que está confirmado nas categorias a classificar, com evidência, sugestão e motivo.
+- `POST /cashbook/revisao/confirmar`: aceita tipo, grupo, categoria, favorecido e `aplicarAosIguais` (mesmo padrão de descrição ou mesma contraparte). Grava a regra.
+- `GET /cashbook/contas`: cada conta traz `saldo`, `saldoEm`, no cartão `limite` e `faturaAberta`, e, quando vier da Pluggy, `conexao` com `status`, `consentimentoAte` e `ultimaLeitura`.
+- `POST /cashbook/conexoes` e `GET /cashbook/conexoes`: registro e lista das conexões. O `itemId` volta mascarado.
+- `POST /cashbook/conexoes/{id}/reler`: relê uma conexão.
+
+As rotas de conexão aceitam só OperadorPlataforma e Caixa.
+
+## Dados
+
+**Movimento.** Campos novos, todos opcionais:
+
+| Campo | Conteúdo |
+| --- | --- |
+| `grupo` | Um dos grupos do v7 |
+| `favorecido` | Nome da contraparte |
+| `evidencia` | Texto curto: de onde veio a classificação ou o casamento |
+| `parcela` | Número e total |
+| `pluggyId` | Id da transação na Pluggy |
+| `originalId` | Movimento original, quando este é duplicata |
+| `fonteClassificacao` | `regra`, `favorecido`, `pluggy`, `heuristica` ou `pessoa` |
+
+A `situacao` ganha `agendado`, `fatura_aberta`, `ciclo_seguinte` e `descarte`, além de `confirmado` e `revisao`. Só `confirmado` entra no painel.
+
+O movimento da Pluggy ganha um item índice com a chave `tenant#pluggy#<pluggyId>`, que aponta para a partição e a chave do movimento. É assim que a busca pelo id não depende da data nem da partição de revisão.
+
+**Regra.** Passa a gravar `grupo`, `categoria` e `favorecido`, além de `tipo` e do padrão.
+
+**Conexão.** Item novo no `cashbook`, na partição `tenant#conexoes`: `itemId`, livro, conector, status, consentimento até, última leitura e último erro (sem dado pessoal).
+
+**Segredo.** `clientId` e `clientSecret` ficam no Secrets Manager em `airtestto/pluggy/<env>`. Nem o segredo nem o `itemId` entram no repositório, na variável de ambiente do CDK ou no log.
+
+**Payload.** O payload cru da Pluggy não é gravado. A evidência guarda o resumo usado na classificação. CPF, CNPJ e número de conta saem mascarados na API.
+
+## Riscos
+
+- O Meu Pluggy tem limite mensal de atualização por CPF, sem valor publicado. A leitura periódica não pede atualização, mas a conexão pode ficar sem dado novo até o mês seguinte.
+- O item volta com `LOGIN_ERROR` quando o consentimento de um ano expira. A coleta marca a conexão e segue com as outras. O alerta é corte posterior.
+- A Pluggy pode restringir conexão de outro titular. Por isso a WMREIS fica no Inter.
+- A carga depende do texto da evidência do v7 para achar o original de cada duplicata. Linha sem esse texto vira duplicata sem vínculo e aparece no relatório do `--dry-run`.
+
+## Próximos cortes
+
+- Webhook da Pluggy (`item/updated`, `transactions/created`) com validação de origem, mantendo a leitura periódica como rede.
+- Alertas no sino: consentimento a vencer em 30 e 7 dias, e conexão com erro.
+- Conciliação das contas a vencer com o débito real, com baixa automática e saldo contra os débitos dos próximos dias.
+- Reserva e sobra da fase 3.

@@ -19,7 +19,7 @@ As telas estão em [Caixa pela Pluggy no admin](https://wmreis-labs.github.io/ad
 ### Fase A: histórico e telas
 
 1. O movimento e a regra ganham os campos novos (ver Dados). Movimento antigo continua legível.
-2. Um script local lê o SQLite v7 em modo só leitura e grava pela carga do histórico, em lotes de até 2.000 linhas. Ele mapeia as dez contas do v7 para as contas do `cashbook` e leva:
+2. Um script local lê o SQLite v7 em modo só leitura e grava pela carga do histórico, em lotes de até 2.000 linhas. Ele recebe uma tabela de correspondência, guardada fora do repositório, que diz em qual conta do `cashbook` entra cada uma das dez contas do v7: uma conta que já existe ou uma conta a criar. O `--dry-run` mostra essa tabela com banco, tipo e final do número, e a carga para se alguma conta do v7 ficar sem destino. A carga roda antes de registrar as conexões da Pluggy, para o vínculo achar as contas que já têm o histórico. Ela leva:
     - todos os lançamentos, inclusive as duplicatas, que ficam fora do painel;
     - o id da Pluggy (`fitid` com prefixo `pluggy:`) e, nas duplicatas, o lançamento original, que o v7 só registra no texto da evidência;
     - as situações do cartão;
@@ -30,7 +30,7 @@ As telas estão em [Caixa pela Pluggy no admin](https://wmreis-labs.github.io/ad
 
 ### Fase B: coleta pela Pluggy
 
-1. O Milton registra cada conexão do Meu Pluggy pelo identificador (`itemId`), copiado do painel da Pluggy, porque o Meu Pluggy não lista itens pela API. O registro busca as contas do item e liga cada uma a uma conta do `bank` com provedor `PLUGGY` e a uma conta do `cashbook` no livro Milton. Conta que já existe é reaproveitada.
+1. O Milton registra cada conexão do Meu Pluggy pelo identificador (`itemId`), copiado do painel da Pluggy, porque o Meu Pluggy não lista itens pela API. Uma conexão é um banco. O registro busca as contas do item e devolve uma proposta de vínculo (ver Vínculo das contas). Nada é coletado antes de o Milton confirmar.
 2. A cada 6 horas, a Lambda do pacote `pluggy` lê as conexões ativas. Para cada conta: saldo, e transações de `/v2/transactions` com cursor numa janela móvel de 30 dias. Publica `TRANSACTIONS_CAPTURED` e `BALANCE_CAPTURED` com `bankProvider = PLUGGY` nas filas do `bank` e do `cashbook`. Falha de uma conexão não para as outras. A execução registra só contagens: conexões lidas, transações novas e erros.
 3. O mapper `PLUGGY` do `bank` normaliza:
     - o sinal do cartão;
@@ -41,6 +41,18 @@ As telas estão em [Caixa pela Pluggy no admin](https://wmreis-labs.github.io/ad
     - fatura aberta ou do próximo ciclo.
 4. O `cashbook` procura o movimento pelo id da Pluggy. Achou: atualiza o mesmo movimento, inclusive a data e a descrição de um pendente que efetivou. Não achou: tenta casar com o histórico (ver Casamento). Sem par: classifica e grava.
 5. Reler agora chama a mesma leitura para uma conexão. O Meu Pluggy atualiza os itens sozinho a cada 24 horas e não aceita atualização manual; o botão não pede atualização ao banco.
+
+### Vínculo das contas
+
+A conta do caixa é a mesma antes e depois da Pluggy. O histórico do v7 e os lançamentos da Pluggy caem nela, e o casamento de duplicatas acontece dentro dela.
+
+1. Para cada conta que a Pluggy devolve, a proposta traz banco (conector), tipo (conta corrente, poupança ou cartão), final do número e uma sugestão de destino.
+2. A sugestão é a conta do caixa do mesmo livro com o mesmo banco, o mesmo tipo e o mesmo final do número. Só existe sugestão quando há exatamente uma candidata. A sugestão nunca é gravada sozinha.
+3. Para cada conta, o Milton escolhe: uma conta do caixa que já existe, uma conta nova (o `cashbook` cria a conta no livro e a conta do `bank`) ou ignorar.
+4. Ao confirmar, a conta do `bank` ligada à conta do caixa recebe a referência da conta na Pluggy (`providerKey: PLUGGY` e `providerAccountId`). A coleta publica o evento com o id dessa conta do `bank`, e o `cashbook` acha a conta do caixa pelo vínculo que já existe, sem regra nova.
+5. Uma conta da Pluggy pode estar ligada a uma só conta do caixa, e uma conta do caixa a uma só conta da Pluggy.
+6. Conta ignorada não é coletada. Conta que aparece depois na Pluggy (um cartão novo, por exemplo) fica como Sem vínculo na conexão e não é coletada até o Milton decidir.
+7. Desfazer o vínculo para a coleta daquela conta. Os movimentos já gravados ficam.
 
 ### Inter da WMREIS
 
@@ -82,7 +94,8 @@ Rotas novas ou alteradas regeneram o OpenAPI no mesmo commit da stack e são cop
 - `GET /cashbook/revisao`: lista o que está em revisão e o que está confirmado nas categorias a classificar, com evidência, sugestão e motivo.
 - `POST /cashbook/revisao/confirmar`: aceita tipo, grupo, categoria, favorecido e `aplicarAosIguais` (mesmo padrão de descrição ou mesma contraparte). Grava a regra.
 - `GET /cashbook/contas`: cada conta traz `saldo`, `saldoEm`, no cartão `limite` e `faturaAberta`, e, quando vier da Pluggy, `conexao` com `status`, `consentimentoAte` e `ultimaLeitura`.
-- `POST /cashbook/conexoes` e `GET /cashbook/conexoes`: registro e lista das conexões. O `itemId` volta mascarado.
+- `POST /cashbook/conexoes` e `GET /cashbook/conexoes`: registro e lista das conexões. O `itemId` volta mascarado. O registro devolve a proposta de vínculo: para cada conta da Pluggy, id, banco, tipo, final do número, situação (`sugerida`, `sem_vinculo`, `ligada` ou `ignorada`) e a conta do caixa sugerida.
+- `PUT /cashbook/conexoes/{id}/vinculos`: grava a decisão de cada conta da Pluggy (`contaId` de uma conta existente, `nova` com nome e livro, ou `ignorar`). Recusa conta do caixa já ligada a outra conta da Pluggy. Devolve a conexão com as contas ligadas.
 - `POST /cashbook/conexoes/{id}/reler`: relê uma conexão.
 
 As rotas de conexão aceitam só OperadorPlataforma e Caixa.
@@ -107,7 +120,7 @@ O movimento da Pluggy ganha um item índice com a chave `tenant#pluggy#<pluggyId
 
 **Regra.** Passa a gravar `grupo`, `categoria` e `favorecido`, além de `tipo` e do padrão.
 
-**Conexão.** Item novo no `cashbook`, na partição `tenant#conexoes`: `itemId`, livro, conector, status, consentimento até, última leitura e último erro (sem dado pessoal).
+**Conexão.** Item novo no `cashbook`, na partição `tenant#conexoes`: `itemId`, livro, conector, status, consentimento até, última leitura e último erro (sem dado pessoal). Guarda também a lista das contas da Pluggy com a situação de cada uma e, quando ligada, o `contaId` do caixa.
 
 **Segredo.** `clientId` e `clientSecret` ficam no Secrets Manager em `airtestto/pluggy/<env>`. Nem o segredo nem o `itemId` entram no repositório, na variável de ambiente do CDK ou no log.
 

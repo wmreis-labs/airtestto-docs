@@ -106,6 +106,7 @@ nav:
           - Chave de serviço: mudancas/design/2026-11-25-chave-de-servico.md
           - Contrato pelo WhatsApp do ATO: mudancas/design/2026-12-01-contrato-pelo-whatsapp-do-ato.md
           - Contrato reabre a assinatura: mudancas/design/2026-12-07-contrato-reabre-assinatura.md
+          - Caixa pela Pluggy: mudancas/design/2026-12-10-caixa-pluggy-cashbook.md
       - PRDs: mudancas/prd/index.md
   - Setup:
       - Visão geral: setup/index.md

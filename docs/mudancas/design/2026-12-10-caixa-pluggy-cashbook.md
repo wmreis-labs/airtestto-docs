@@ -12,7 +12,7 @@ O `cashbook` passa a guardar o caixa no nível do SQLite v7: grupo, categoria, f
 
 ## Fora deste desenho
 
-As telas estão em [Caixa pela Pluggy no admin](https://wmreis-labs.github.io/admin-docs/mudancas/design/2026-12-10-caixa-pluggy-admin/). A conta do `bank` e o vínculo com o livro continuam em [Conta do bank](2026-10-18-conta-bank-cashbook.md). A coleta do Inter continua como está. O lembrete continua em [Lembrete](2026-10-17-lembrete-cashbook.md). Webhook, alerta de consentimento e conciliação das contas a vencer ficam para depois (ver Próximos cortes). `financial` continua sendo o razão de imóvel e não recebe caixa pessoal.
+As telas estão em [Caixa pela Pluggy no admin](https://wmreis-labs.github.io/admin-docs/mudancas/design/2026-12-10-caixa-pluggy-admin/). A conta do `bank` e o vínculo com o livro continuam em [Conta do bank](2026-10-18-conta-bank-cashbook.md). A coleta do Inter continua como está, com o ajuste da WMREIS descrito em Inter da WMREIS. O lembrete continua em [Lembrete](2026-10-17-lembrete-cashbook.md). Webhook, alerta de consentimento e conciliação das contas a vencer ficam para depois (ver Próximos cortes). `financial` continua sendo o razão de imóvel e não recebe caixa pessoal.
 
 ## Fluxo
 
@@ -41,6 +41,20 @@ As telas estão em [Caixa pela Pluggy no admin](https://wmreis-labs.github.io/ad
     - fatura aberta ou do próximo ciclo.
 4. O `cashbook` procura o movimento pelo id da Pluggy. Achou: atualiza o mesmo movimento, inclusive a data e a descrição de um pendente que efetivou. Não achou: tenta casar com o histórico (ver Casamento). Sem par: classifica e grava.
 5. Reler agora chama a mesma leitura para uma conexão. O Meu Pluggy atualiza os itens sozinho a cada 24 horas e não aceita atualização manual; o botão não pede atualização ao banco.
+
+### Inter da WMREIS
+
+Hoje a coleta horária do Inter não sabe de qual empresa é cada conta. O agendamento chega sem tenant, e todas as contas Inter saem com o mesmo tenant padrão. A conta da WMREIS usa o segredo da TESTTO quando vem de `INTER_CONTA_CORRENTE_WMREIS`. O `bank` aceita listar contas de outra organização por `organizationId` e lista o extrato só pelo id da conta, sem conferir o tenant. O `cashbook` grava no tenant que vem no evento, então a captura do Inter não chega ao livro WMREIS do tenant `admin`.
+
+O corte:
+
+1. Cada integração de `INTER_INTEGRACOES` ganha `tenant`. A integração `wmreis` tem segredo próprio (`airtestto/inter-wmreis/<env>`, com o certificado e as credenciais da WMREIS) e `tenant: admin`. A coleta agendada publica cada conta com o tenant da integração dela, e não o da requisição. O caminho legado `INTER_CONTA_CORRENTE_WMREIS` sai.
+2. O número da conta corrente fica no segredo da integração, não em variável do CDK nem no repositório.
+3. O `bank` só devolve conta, saldo e extrato do próprio tenant. `organizationId` de outro tenant é recusado, e a consulta por id de conta confere o tenant. Assim, o Hostto não vê a conta da WMREIS mesmo conhecendo o id.
+4. No tenant `admin`, a conta Inter da WMREIS fica ligada ao livro WMREIS no `cashbook`, pelo vínculo de [Conta do bank](2026-10-18-conta-bank-cashbook.md).
+5. `GET /cashbook/contas` devolve, na conta Inter, a mesma `conexao` da Pluggy com `provedor: INTER`: `status`, `ultimaLeitura` e o último erro, sem dado pessoal.
+
+Configurar o segredo em dev e em produção é passo do Milton, porque o certificado e as credenciais são da empresa. Produção continua com OK separado.
 
 ### Casamento
 
@@ -104,6 +118,7 @@ O movimento da Pluggy ganha um item índice com a chave `tenant#pluggy#<pluggyId
 - O Meu Pluggy tem limite mensal de atualização por CPF, sem valor publicado. A leitura periódica não pede atualização, mas a conexão pode ficar sem dado novo até o mês seguinte.
 - O item volta com `LOGIN_ERROR` quando o consentimento de um ano expira. A coleta marca a conexão e segue com as outras. O alerta é corte posterior.
 - A Pluggy pode restringir conexão de outro titular. Por isso a WMREIS fica no Inter.
+- Enquanto o `bank` não conferir o tenant, quem souber o id de uma conta lê o extrato dela de qualquer front. O corte da WMREIS fecha isso para todas as contas.
 - A carga depende do texto da evidência do v7 para achar o original de cada duplicata. Linha sem esse texto vira duplicata sem vínculo e aparece no relatório do `--dry-run`.
 
 ## Próximos cortes

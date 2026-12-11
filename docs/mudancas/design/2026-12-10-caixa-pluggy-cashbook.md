@@ -65,9 +65,18 @@ O corte:
 
 1. Cada integração de `INTER_INTEGRACOES` ganha `tenant`. A integração `wmreis` tem segredo próprio (`airtestto/inter-wmreis/<env>`, com o certificado e as credenciais da WMREIS) e `tenant: admin`. A coleta agendada publica cada conta com o tenant da integração dela, e não o da requisição. O caminho legado `INTER_CONTA_CORRENTE_WMREIS` sai.
 2. O número da conta corrente fica no segredo da integração, não em variável do CDK nem no repositório.
+
+    !!! note "Mudou na entrega"
+        Na entrega ([airtestto #568](https://github.com/wmreis-labs/airtestto/pull/568)), a conta da WMREIS é identificada pelo id da conta do `bank` (`accountId`), que fica no CDK por ambiente. O evento sai com esse id, e o `cashbook` acha a conta do livro WMREIS pelo vínculo que já existe. O certificado da WMREIS é de uma conta só, então o header `x-conta-corrente` não é preciso; se for, ele vem do campo opcional `contaCorrente` do segredo. O número da conta não fica no CDK, no repositório nem no log. Uma integração que falha não para a coleta das outras.
 3. O `bank` só devolve conta, saldo e extrato do próprio tenant. `organizationId` de outro tenant é recusado, e a consulta por id de conta confere o tenant. Assim, o Hostto não vê a conta da WMREIS mesmo conhecendo o id.
+
+    !!! note "Mudou na entrega"
+        Conta de outro tenant responde 404 em dados, extrato, saldos e resumo; `organizationId` de outro tenant responde 403. As rotas de extrato, saldos e resumo passaram a ler a tabela de contas para conferir o tenant ([airtestto #569](https://github.com/wmreis-labs/airtestto/pull/569)).
 4. No tenant `admin`, a conta Inter da WMREIS fica ligada ao livro WMREIS no `cashbook`, pelo vínculo de [Conta do bank](2026-10-18-conta-bank-cashbook.md).
 5. `GET /cashbook/contas` devolve, na conta Inter, a mesma `conexao` da Pluggy com `provedor: INTER`: `status`, `ultimaLeitura` e o último erro, sem dado pessoal.
+
+    !!! note "Mudou na entrega"
+        O status vem da última leitura de saldo da conta: `conectada` quando a leitura tem até três horas; `erro` com `LEITURA_ATRASADA` quando é mais antiga; e `erro` com `SEM_LEITURA` quando não há leitura. Vale para as contas correntes Inter dos livros TESTTO, WMREIS e MIRALIS. A conta Inter não tem Reler agora; a coleta roda a cada hora e lê o mês corrente.
 
 Configurar o segredo em dev e em produção é passo do Milton, porque o certificado e as credenciais são da empresa. Produção continua com OK separado.
 
@@ -138,7 +147,6 @@ O movimento da Pluggy ganha um item índice com a chave `tenant#pluggy#<pluggyId
 - O Meu Pluggy tem limite mensal de atualização por CPF, sem valor publicado. A leitura periódica não pede atualização, mas a conexão pode ficar sem dado novo até o mês seguinte.
 - O item volta com `LOGIN_ERROR` quando o consentimento de um ano expira. A coleta marca a conexão e segue com as outras. O alerta é corte posterior.
 - A Pluggy pode restringir conexão de outro titular. Por isso a WMREIS fica no Inter.
-- Enquanto o `bank` não conferir o tenant, quem souber o id de uma conta lê o extrato dela de qualquer front. O corte da WMREIS fecha isso para todas as contas.
 - A carga depende do texto da evidência do v7 para achar o original de cada duplicata. Linha sem esse texto vira duplicata sem vínculo e aparece no relatório do `--dry-run`.
 
 ## Próximos cortes

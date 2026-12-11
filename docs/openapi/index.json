@@ -33,7 +33,7 @@
     "slug": "cashbook",
     "title": "Caixa",
     "file": "cashbook.yaml",
-    "routes": 19
+    "routes": 23
   },
   {
     "slug": "delivery",

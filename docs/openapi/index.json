@@ -3,7 +3,7 @@
     "slug": "api",
     "title": "API principal",
     "file": "api.yaml",
-    "routes": 72
+    "routes": 73
   },
   {
     "slug": "assistant",
@@ -15,7 +15,7 @@
     "slug": "ato-console",
     "title": "Console do ATO",
     "file": "ato-console.yaml",
-    "routes": 34
+    "routes": 41
   },
   {
     "slug": "bank",
@@ -33,7 +33,7 @@
     "slug": "cashbook",
     "title": "Caixa",
     "file": "cashbook.yaml",
-    "routes": 15
+    "routes": 19
   },
   {
     "slug": "delivery",

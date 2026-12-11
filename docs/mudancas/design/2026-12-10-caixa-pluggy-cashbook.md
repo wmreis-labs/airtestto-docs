@@ -31,8 +31,8 @@ As telas estão em [Caixa pela Pluggy no admin](https://wmreis-labs.github.io/ad
 ### Fase B: coleta pela Pluggy
 
 1. O Milton registra cada conexão do Meu Pluggy pelo identificador (`itemId`), copiado do painel da Pluggy, porque o Meu Pluggy não lista itens pela API. Uma conexão é um banco. O registro busca as contas do item e devolve uma proposta de vínculo (ver Vínculo das contas). Nada é coletado antes de o Milton confirmar.
-2. A cada 6 horas, a Lambda do pacote `pluggy` lê as conexões ativas. Para cada conta: saldo, e transações de `/v2/transactions` com cursor numa janela móvel de 30 dias. Publica `TRANSACTIONS_CAPTURED` e `BALANCE_CAPTURED` com `bankProvider = PLUGGY` nas filas do `bank` e do `cashbook`. Falha de uma conexão não para as outras. A execução registra só contagens: conexões lidas, transações novas e erros.
-3. O mapper `PLUGGY` do `bank` normaliza:
+2. A cada 6 horas, a Lambda `Cashbook-ColetaPluggy`, com o cliente do pacote `pluggy`, lê as conexões ativas. Para cada conta: saldo, e transações de `/v2/transactions` com cursor numa janela móvel de 30 dias (no cartão, até um ano à frente, para as parcelas futuras). Publica `TRANSACTIONS_CAPTURED` e `BALANCE_CAPTURED` com `bankProvider = PLUGGY` nas filas do `bank` e do `cashbook`. Falha de uma conexão não para as outras. A execução registra só contagens: conexões lidas, transações novas e erros.
+3. O pacote `pluggy` normaliza, antes de publicar (o `bank` ganha o provedor `PLUGGY` no registro de mappers):
     - o sinal do cartão;
     - a data no fuso de Brasília;
     - o valor na moeda da conta (`amountInAccountCurrency`) quando a compra foi em dólar;
@@ -49,7 +49,10 @@ A conta do caixa é a mesma antes e depois da Pluggy. O histórico do v7 e os la
 1. Para cada conta que a Pluggy devolve, a proposta traz banco (conector), tipo (conta corrente, poupança ou cartão), final do número e uma sugestão de destino.
 2. A sugestão é a conta do caixa do mesmo livro com o mesmo banco, o mesmo tipo e o mesmo final do número. Só existe sugestão quando há exatamente uma candidata. A sugestão nunca é gravada sozinha.
 3. Para cada conta, o Milton escolhe: uma conta do caixa que já existe, uma conta nova (o `cashbook` cria a conta no livro e a conta do `bank`) ou ignorar.
-4. Ao confirmar, a conta do `bank` ligada à conta do caixa recebe a referência da conta na Pluggy (`providerKey: PLUGGY` e `providerAccountId`). A coleta publica o evento com o id dessa conta do `bank`, e o `cashbook` acha a conta do caixa pelo vínculo que já existe, sem regra nova.
+4. Ao confirmar, o vínculo fica gravado na conexão: cada conta da Pluggy aponta para o `contaId` do caixa. A coleta publica o evento com o `bankAccountId` dessa conta do caixa, e o `cashbook` acha a conta pelo vínculo que já existe, sem regra nova. A conta do `bank` não troca de provedor.
+
+    !!! note "Mudou na entrega"
+        O desenho anterior gravava `providerKey: PLUGGY` e `providerAccountId` na conta do `bank`. Na entrega ([airtestto #567](https://github.com/wmreis-labs/airtestto/pull/567)) o vínculo ficou na conexão, para a conta do `bank` continuar a mesma do histórico e da coleta do Inter.
 5. Uma conta da Pluggy pode estar ligada a uma só conta do caixa, e uma conta do caixa a uma só conta da Pluggy.
 6. Conta ignorada não é coletada. Conta que aparece depois na Pluggy (um cartão novo, por exemplo) fica como Sem vínculo na conexão e não é coletada até o Milton decidir.
 7. Desfazer o vínculo para a coleta daquela conta. Os movimentos já gravados ficam.
@@ -70,7 +73,7 @@ Configurar o segredo em dev e em produção é passo do Milton, porque o certifi
 
 ### Casamento
 
-O id da Pluggy resolve o que já tem vínculo gravado pela carga. Sem vínculo, o casamento usa, por conta, um multiconjunto de data, valor e número da parcela, que é o método que o importador do v7 já usa entre arquivos. A conta corrente casa na mesma data. O cartão aceita janela maior, porque o arquivo põe a parcela no mês da compra e a Pluggy no mês da parcela. O lançamento de arquivo continua o original, e o da Pluggy fica duplicata com o vínculo.
+O id da Pluggy resolve o que já tem vínculo gravado pela carga. Sem vínculo, o casamento usa, por conta, um multiconjunto de data, valor e número da parcela, que é o método que o importador do v7 já usa entre arquivos. A conta corrente casa na mesma data. O cartão aceita até 45 dias de distância e exige a mesma parcela, porque o arquivo põe a parcela no mês da compra e a Pluggy no mês da parcela. O lançamento de arquivo continua o original, e o da Pluggy fica duplicata com o vínculo.
 
 ### Classificação
 
@@ -82,7 +85,11 @@ A ordem é:
 4. Heurística atual.
 5. Revisão, quando a confiança fica abaixo do mínimo.
 
-Cada movimento grava a fonte da classificação. O v7 confirmado é o conjunto de teste: a meta é acertar tipo e grupo em pelo menos 95%. Nome de loja e de pessoa é dado da regra, não código.
+Cada movimento grava a fonte da classificação. O v7 confirmado é o conjunto de teste: a meta é acertar tipo e grupo em pelo menos 95%. Nome de loja e de pessoa é dado da regra e da memória, não código.
+
+A camada 2 usa uma memória na partição `tenant#memoria`: para cada chave (CNPJ ou nome da contraparte, ou a descrição sem parcela e números), a contagem de cada tipo, grupo e categoria já confirmados. Ela decide quando o rótulo mais frequente tem pelo menos 80% das ocorrências. Cada confirmação da revisão ensina a memória, e um script a refaz a partir dos confirmados.
+
+Resultado na entrega, nos 3.547 confirmados do v7, classificando em ordem de data só com o que veio antes: 67% confirmados sozinhos, com 99,6% de acerto em tipo e grupo. O resto vai para a revisão. A categoria da Pluggy não entra nessa medida, porque o v7 não a guarda.
 
 ## Contrato
 

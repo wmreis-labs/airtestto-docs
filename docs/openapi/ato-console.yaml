@@ -419,6 +419,180 @@ paths:
           description: "Resposta da função putIntegration"
         '401':
           description: Sem sessão
+  "/ato-console/knowledge":
+    get:
+      operationId: "listKnowledge"
+      summary: "listKnowledge"
+      description: "Exige sessão. Função listKnowledge."
+      tags:
+        - "Console do ATO"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função listKnowledge"
+        '401':
+          description: Sem sessão
+    post:
+      operationId: "createKnowledge"
+      summary: "createKnowledge"
+      description: "Exige sessão. Função createKnowledge."
+      tags:
+        - "Console do ATO"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função createKnowledge"
+        '401':
+          description: Sem sessão
+  "/ato-console/knowledge/settings":
+    get:
+      operationId: "getKnowledgeSettings"
+      summary: "getKnowledgeSettings"
+      description: "Exige sessão. Função getKnowledgeSettings."
+      tags:
+        - "Console do ATO"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função getKnowledgeSettings"
+        '401':
+          description: Sem sessão
+    put:
+      operationId: "putKnowledgeSettings"
+      summary: "putKnowledgeSettings"
+      description: "Exige sessão. Função putKnowledgeSettings."
+      tags:
+        - "Console do ATO"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função putKnowledgeSettings"
+        '401':
+          description: Sem sessão
+  "/ato-console/knowledge/{id}":
+    patch:
+      operationId: "patchKnowledge"
+      summary: "patchKnowledge"
+      description: "Exige sessão. Função patchKnowledge."
+      tags:
+        - "Console do ATO"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função patchKnowledge"
+        '401':
+          description: Sem sessão
+  "/ato-console/knowledge/{id}/approve":
+    post:
+      operationId: "approveKnowledge"
+      summary: "approveKnowledge"
+      description: "Exige sessão. Função approveKnowledge."
+      tags:
+        - "Console do ATO"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função approveKnowledge"
+        '401':
+          description: Sem sessão
+  "/ato-console/knowledge/{id}/deactivate":
+    post:
+      operationId: "deactivateKnowledge"
+      summary: "deactivateKnowledge"
+      description: "Exige sessão. Função deactivateKnowledge."
+      tags:
+        - "Console do ATO"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função deactivateKnowledge"
+        '401':
+          description: Sem sessão
   "/ato-console/outbound":
     post:
       operationId: "sendOutbound"

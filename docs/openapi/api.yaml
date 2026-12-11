@@ -476,6 +476,34 @@ paths:
           description: "Resposta da função createPreviewToken"
         '401':
           description: Sem sessão
+  "/contract/{id}/reopen-signature":
+    post:
+      operationId: "reopenContractSignature"
+      summary: "reopenContractSignature"
+      description: "Exige sessão. Função reopenContractSignature."
+      tags:
+        - "API principal"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função reopenContractSignature"
+        '401':
+          description: Sem sessão
   "/contract/{id}/send-to-signature":
     put:
       operationId: "sendContractToSignature"

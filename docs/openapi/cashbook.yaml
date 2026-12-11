@@ -33,6 +33,107 @@ paths:
           description: "Resposta da função backfillTestto"
         '401':
           description: Sem sessão
+  "/cashbook/conexoes":
+    get:
+      operationId: "listConexoes"
+      summary: "listConexoes"
+      description: "Exige sessão. Função listConexoes."
+      tags:
+        - "Caixa"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função listConexoes"
+        '401':
+          description: Sem sessão
+    post:
+      operationId: "registrarConexao"
+      summary: "registrarConexao"
+      description: "Exige sessão. Função registrarConexao."
+      tags:
+        - "Caixa"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função registrarConexao"
+        '401':
+          description: Sem sessão
+  "/cashbook/conexoes/{id}/reler":
+    post:
+      operationId: "relerConexao"
+      summary: "relerConexao"
+      description: "Exige sessão. Função relerConexao."
+      tags:
+        - "Caixa"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função relerConexao"
+        '401':
+          description: Sem sessão
+  "/cashbook/conexoes/{id}/vinculos":
+    put:
+      operationId: "vincularContas"
+      summary: "vincularContas"
+      description: "Exige sessão. Função vincularContas."
+      tags:
+        - "Caixa"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função vincularContas"
+        '401':
+          description: Sem sessão
   "/cashbook/contas":
     get:
       operationId: "listContas"

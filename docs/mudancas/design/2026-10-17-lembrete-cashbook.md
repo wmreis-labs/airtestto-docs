@@ -11,7 +11,7 @@ Guardar a cobrança a vencer e devolver a lista que o sino e a tela exibem. O n�
 
 ## Fora deste desenho
 
-O sino, a rota e os estados da tela estão em [Lembrete no admin](https://wmreis-labs.github.io/admin-docs/mudancas/design/2026-10-17-lembrete-admin/). O agregado do mês, o upload e a classificação do extrato continuam em [Cashbook](2026-09-27-caixa-cashbook.md). A pasta do Drive e a conciliação do previsto com o pagamento no extrato não entram neste corte. `message` não lê caixa de e-mail.
+O sino, a rota e os estados da tela estão em [Lembrete no admin](https://wmreis-labs.github.io/admin-docs/mudancas/design/2026-10-17-lembrete-admin/). O agregado do mês, o upload e a classificação do extrato continuam em [Cashbook](2026-09-27-caixa-cashbook.md). A pasta do Drive não entra neste corte. A conciliação do previsto com o pagamento no extrato está em [Conciliação das contas a vencer](2026-12-13-conciliacao-lembrete-cashbook.md). `message` não lê caixa de e-mail.
 
 ## Fluxo
 

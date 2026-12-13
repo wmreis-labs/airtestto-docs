@@ -153,5 +153,5 @@ O movimento da Pluggy ganha um item índice com a chave `tenant#pluggy#<pluggyId
 
 - Webhook da Pluggy (`item/updated`, `transactions/created`) com validação de origem, mantendo a leitura periódica como rede.
 - Alertas no sino: consentimento a vencer em 30 e 7 dias, e conexão com erro.
-- Conciliação das contas a vencer com o débito real, com baixa automática e saldo contra os débitos dos próximos dias.
+- Saldo contra os débitos dos próximos dias. A conciliação das contas a vencer com o débito real saiu em [Conciliação das contas a vencer](2026-12-13-conciliacao-lembrete-cashbook.md).
 - Reserva e sobra da fase 3.

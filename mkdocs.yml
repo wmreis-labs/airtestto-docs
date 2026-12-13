@@ -107,6 +107,7 @@ nav:
           - Contrato pelo WhatsApp do ATO: mudancas/design/2026-12-01-contrato-pelo-whatsapp-do-ato.md
           - Contrato reabre a assinatura: mudancas/design/2026-12-07-contrato-reabre-assinatura.md
           - Caixa pela Pluggy: mudancas/design/2026-12-10-caixa-pluggy-cashbook.md
+          - Conciliação das contas a vencer: mudancas/design/2026-12-13-conciliacao-lembrete-cashbook.md
       - PRDs: mudancas/prd/index.md
   - Setup:
       - Visão geral: setup/index.md

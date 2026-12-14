@@ -271,6 +271,29 @@ paths:
           description: "Resposta da função baixaLembrete"
         '401':
           description: Sem sessão
+  "/cashbook/lembretes/candidatos":
+    get:
+      operationId: "candidatosLembrete"
+      summary: "candidatosLembrete"
+      description: "Exige sessão. Função candidatosLembrete."
+      tags:
+        - "Caixa"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função candidatosLembrete"
+        '401':
+          description: Sem sessão
   "/cashbook/lembretes/confirmar":
     post:
       operationId: "confirmarLembrete"
@@ -294,6 +317,29 @@ paths:
           description: "Resposta da função confirmarLembrete"
         '401':
           description: Sem sessão
+  "/cashbook/lembretes/desfazer":
+    post:
+      operationId: "desfazerLembrete"
+      summary: "desfazerLembrete"
+      description: "Exige sessão. Função desfazerLembrete."
+      tags:
+        - "Caixa"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função desfazerLembrete"
+        '401':
+          description: Sem sessão
   "/cashbook/lembretes/encerrar":
     post:
       operationId: "encerrarLembrete"
@@ -315,6 +361,29 @@ paths:
       responses:
         '200':
           description: "Resposta da função encerrarLembrete"
+        '401':
+          description: Sem sessão
+  "/cashbook/lembretes/recusar":
+    post:
+      operationId: "recusarLembrete"
+      summary: "recusarLembrete"
+      description: "Exige sessão. Função recusarLembrete."
+      tags:
+        - "Caixa"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função recusarLembrete"
         '401':
           description: Sem sessão
   "/cashbook/lembretes/sino":

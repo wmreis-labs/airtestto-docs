@@ -81,7 +81,7 @@
     "slug": "platform-admin",
     "title": "Admin da plataforma",
     "file": "platform-admin.yaml",
-    "routes": 22
+    "routes": 24
   },
   {
     "slug": "product",

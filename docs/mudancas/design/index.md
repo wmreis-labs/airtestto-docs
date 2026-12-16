@@ -51,6 +51,7 @@ Estes textos nasceram como desenho de contrato, antes desta prateleira existir. 
 | Pagamentos (Testto Pay) | Rascunho | [Pagamentos](2026-11-21-pagamentos-testto-pay.md) |
 | Apuração de impostos (`tax`) e receita do extrato | Em revisão | [Impostos dos imóveis](2026-11-21-apuracao-impostos-tax.md) |
 | Chave de serviço | Vigente | [Chave de serviço](2026-11-25-chave-de-servico.md) |
+| Cadastro de sistemas | Vigente | [Cadastro de sistemas](2026-12-16-cadastro-de-sistemas.md) |
 | Contrato pelo WhatsApp do ATO | Vigente | [Contrato pelo WhatsApp do ATO](2026-12-01-contrato-pelo-whatsapp-do-ato.md) |
 | Contrato reabre a assinatura e não duplica o evento | Vigente | [Reabre assinatura](2026-12-07-contrato-reabre-assinatura.md) |
 | Caixa com o histórico do v7 e a coleta da Pluggy | Vigente | [Caixa pela Pluggy](2026-12-10-caixa-pluggy-cashbook.md) |

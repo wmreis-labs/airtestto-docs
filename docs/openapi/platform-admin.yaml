@@ -280,9 +280,60 @@ paths:
           description: "Resposta da função directory"
         '401':
           description: Sem sessão
-  "/platform-admin/admin/systems/{appId}/groups":
+  "/platform-admin/admin/systems/overview":
     get:
       operationId: "directory_get"
+      summary: "directory"
+      description: "Exige sessão. Função directory."
+      tags:
+        - "Admin da plataforma"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função directory"
+        '401':
+          description: Sem sessão
+  "/platform-admin/admin/systems/{appId}":
+    patch:
+      operationId: "directory_patch"
+      summary: "directory"
+      description: "Exige sessão. Função directory."
+      tags:
+        - "Admin da plataforma"
+      parameters:
+        - in: path
+          name: "appId"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função directory"
+        '401':
+          description: Sem sessão
+  "/platform-admin/admin/systems/{appId}/groups":
+    get:
+      operationId: "directory_get_3"
       summary: "directory"
       description: "Exige sessão. Função directory."
       tags:
@@ -338,7 +389,7 @@ paths:
           description: Sem sessão
   "/platform-admin/admin/systems/{appId}/users":
     get:
-      operationId: "directory_get_3"
+      operationId: "directory_get_4"
       summary: "directory"
       description: "Exige sessão. Função directory."
       tags:
@@ -366,7 +417,7 @@ paths:
           description: Sem sessão
   "/platform-admin/admin/systems/{appId}/users/pending":
     get:
-      operationId: "directory_get_4"
+      operationId: "directory_get_5"
       summary: "directory"
       description: "Exige sessão. Função directory."
       tags:

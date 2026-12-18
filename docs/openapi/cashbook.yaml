@@ -569,6 +569,51 @@ paths:
           description: "Resposta da função apagarRegra"
         '401':
           description: Sem sessão
+  "/cashbook/reserva":
+    get:
+      operationId: "reserva"
+      summary: "reserva"
+      description: "Exige sessão. Função reserva."
+      tags:
+        - "Caixa"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função reserva"
+        '401':
+          description: Sem sessão
+    put:
+      operationId: "salvarReserva"
+      summary: "salvarReserva"
+      description: "Exige sessão. Função salvarReserva."
+      tags:
+        - "Caixa"
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função salvarReserva"
+        '401':
+          description: Sem sessão
   "/cashbook/revisao":
     get:
       operationId: "listRevisao"

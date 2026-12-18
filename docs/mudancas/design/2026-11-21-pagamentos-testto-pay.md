@@ -24,11 +24,12 @@ Este desenho cobre o corte 1: [airtestto#279](https://github.com/wmreis-labs/air
 ### Gerar o link da reserva
 
 1. O Hostto chama `POST /calendars/{calendarId}/events/{eventId}/charge`. O corpo leva só as opções do link: parcelamento máximo, parcelas sem juros e validade. Não leva valor.
-2. O `calendar` lê a reserva da empresa da sessão e calcula o valor em aberto. Reserva sem valor em aberto, cancelada ou de outro tipo recebe 409.
-3. O `calendar` invoca a função de criação do `payments` com a empresa, a origem (`hostto`, `reserva`, identificador do evento), o valor, a descrição e as opções.
-4. O `payments` procura uma cobrança aberta com a mesma origem e o mesmo valor. Se houver e o link não tiver vencido, devolve a mesma. Se o valor mudou, inativa o checkout antigo no provedor, marca a cobrança antiga como cancelada e segue.
-5. O `payments` grava a cobrança como `aberta`, lê o token da empresa no Secrets Manager e cria o checkout no PagBank com o identificador da cobrança como `reference_id`. Guarda o id do checkout e o link de pagamento.
-6. O `calendar` grava na reserva o identificador da cobrança, o link, a validade e o estado `aberta`, e devolve isso ao Hostto.
+2. O `calendar` lê a reserva da empresa da sessão e calcula o valor em aberto. Reserva sem valor em aberto, cancelada ou de outro tipo recebe 409. Pré-reserva também recebe 409: o link nasce depois do contrato.
+3. O `calendar` confere o contrato vinculado à reserva (`contractId`). O link só sai com o contrato `signed` e a assinatura de todos verificada no Autentique. Sem contrato vinculado, a resposta é 409 `CONTRACT_REQUIRED`. Contrato ainda não assinado, ou marcado como assinado pelo operador sem o Autentique, recebe 409 `CONTRACT_NOT_SIGNED`. A mensagem diz o motivo, e a tela a mostra.
+4. O `calendar` invoca a função de criação do `payments` com a empresa, a origem (`hostto`, `reserva`, identificador do evento), o valor, a descrição e as opções.
+5. O `payments` procura uma cobrança aberta com a mesma origem e o mesmo valor. Se houver e o link não tiver vencido, devolve a mesma. Se o valor mudou, inativa o checkout antigo no provedor, marca a cobrança antiga como cancelada e segue.
+6. O `payments` grava a cobrança como `aberta`, lê o token da empresa no Secrets Manager e cria o checkout no PagBank com o identificador da cobrança como `reference_id`. Guarda o id do checkout e o link de pagamento.
+7. O `calendar` grava na reserva o identificador da cobrança, o link, a validade e o estado `aberta`, e devolve isso ao Hostto.
 
 Falha no provedor deixa a cobrança como `falhou` e devolve 502 ao Hostto. Uma nova tentativa cria outra cobrança.
 

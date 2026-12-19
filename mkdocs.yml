@@ -110,6 +110,7 @@ nav:
           - Cadastro de sistemas: mudancas/design/2026-12-16-cadastro-de-sistemas.md
           - Conciliação das contas a vencer: mudancas/design/2026-12-13-conciliacao-lembrete-cashbook.md
           - Plano de reserva: mudancas/design/2026-12-18-reserva-cashbook.md
+          - Suíte Testto: mudancas/design/2026-12-19-suite-testto.md
       - PRDs: mudancas/prd/index.md
   - Setup:
       - Visão geral: setup/index.md

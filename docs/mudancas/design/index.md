@@ -57,6 +57,7 @@ Estes textos nasceram como desenho de contrato, antes desta prateleira existir. 
 | Caixa com o histórico do v7 e a coleta da Pluggy | Vigente | [Caixa pela Pluggy](2026-12-10-caixa-pluggy-cashbook.md) |
 | Conciliação das contas a vencer com o extrato | Vigente | [Conciliação](2026-12-13-conciliacao-lembrete-cashbook.md) |
 | Plano de reserva e sobra para investir | Vigente | [Plano de reserva](2026-12-18-reserva-cashbook.md) |
+| Suíte Testto: produtos instalados, pontes e conta Testto | Em revisão | [Suíte Testto](2026-12-19-suite-testto.md) |
 | Atributos do cadastro | Vigente | [Atributos do cadastro](2026-10-11-atributos-cadastro.md) |
 | Acesso ao DynamoDB | Vigente | [Acesso ao DynamoDB](2026-10-12-acesso-dynamodb.md) |
 | Fases do acesso ao DynamoDB | Vigente | [Fases do acesso](2026-10-13-fases-acesso-dynamodb.md) |

@@ -53,7 +53,7 @@ Estes textos nasceram como desenho de contrato, antes desta prateleira existir. 
 | Chave de serviço | Vigente | [Chave de serviço](2026-11-25-chave-de-servico.md) |
 | Cadastro de sistemas | Vigente | [Cadastro de sistemas](2026-12-16-cadastro-de-sistemas.md) |
 | Contrato pelo WhatsApp do ATO | Vigente | [Contrato pelo WhatsApp do ATO](2026-12-01-contrato-pelo-whatsapp-do-ato.md) |
-| Contrato reabre a assinatura e não duplica o evento | Vigente | [Reabre assinatura](2026-12-07-contrato-reabre-assinatura.md) |
+| Contrato reabre a assinatura, não duplica o evento e pertence a uma reserva | Vigente | [Reabre assinatura](2026-12-07-contrato-reabre-assinatura.md) |
 | Caixa com o histórico do v7 e a coleta da Pluggy | Vigente | [Caixa pela Pluggy](2026-12-10-caixa-pluggy-cashbook.md) |
 | Conciliação das contas a vencer com o extrato | Vigente | [Conciliação](2026-12-13-conciliacao-lembrete-cashbook.md) |
 | Plano de reserva e sobra para investir | Vigente | [Plano de reserva](2026-12-18-reserva-cashbook.md) |

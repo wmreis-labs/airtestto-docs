@@ -13,7 +13,7 @@ A empresa passa a ter a lista dos produtos que instalou: Hostto, Zé Salgados, A
 
 ## Fora deste desenho
 
-A tela do admin, que está no [design da tela](https://wmreis-labs.github.io/admin-docs/mudancas/design/2026-12-19-suite-testto/). O portal `app.testto.com.br`, o seletor de produtos e a entrada pela conta Testto nos fronts, que ficam no site do portal. Cobrança da empresa pelos produtos, cadastro self-service, saída global e apps mobile.
+A tela do admin, que está no [design da tela](https://wmreis-labs.github.io/admin-docs/mudancas/design/2026-12-19-suite-testto/). O portal `app.testto.com.br`, o seletor de produtos e a entrada pela conta Testto nos fronts, que ficam no [design do portal](https://wmreis-labs.github.io/testto-app-docs/mudancas/design/2026-12-19-portal/). Cobrança da empresa pelos produtos, cadastro self-service, saída global e apps mobile.
 
 ## Produtos
 
@@ -316,6 +316,28 @@ Base `/platform-admin`, grupos `OperadorPlataforma`, `Identidade` e `Administrac
 
 Sai da lista o acesso cujo produto não está `active` na empresa. A ordem é a do produto e, no empate, o nome da empresa.
 
+### Acessos para o seletor
+
+O seletor de produtos fica dentro de cada produto, que só tem o token do próprio pool. `GET /suite/apps`, na `SuiteApiStack`, aceita o token de qualquer pool de produto. A rota acha a pessoa pelo pool do emissor e pelo `username`, busca no índice `byUser` a conta Testto ligada a ela e devolve os acessos dessa conta, no mesmo formato e com o mesmo filtro de `GET /suite/me`, mais `current`:
+
+```json
+{
+  "linked": true,
+  "accesses": [
+    {
+      "productId": "hostto",
+      "name": "Hostto",
+      "tenantId": "miralis",
+      "tenantName": "Miralis",
+      "consoleUrl": "https://hostto.testto.com.br/",
+      "current": true
+    }
+  ]
+}
+```
+
+`current` marca o acesso do próprio token. Pessoa sem vínculo recebe `linked` igual a `false` e `accesses` vazio, e o produto esconde o seletor.
+
 ## Permissões
 
 - Authorizers com a checagem: `dynamodb:GetItem` na tabela de tenants.
@@ -330,7 +352,7 @@ Sai da lista o acesso cujo produto não está `active` na empresa. A ordem é a 
 3. Carga dos produtos das empresas existentes, a partir do que cada uma já usa.
 4. `PRODUCT_MODE` em `shadow`. Depois de pelo menos um dia útil sem recusa sem explicação, `enforce` em dev.
 5. Pontes, `SuiteApiStack` e leitura do segredo por empresa no `contract`. Reconciliação de todas as empresas.
-6. `TesttoAccountAuthStack`, depois as stacks de autenticação dos produtos (domínio do Hostto, provedor, gatilho e clientes), depois `suite-accesses`, rotas do vínculo e `GET /suite/me`.
+6. `TesttoAccountAuthStack`, depois as stacks de autenticação dos produtos (domínio do Hostto, provedor, gatilho e clientes), depois `suite-accesses`, rotas do vínculo, `GET /suite/me` e `GET /suite/apps`.
 
 Produção segue a mesma ordem, cada passo com o OK do Milton. Voltar a checagem é voltar `PRODUCT_MODE` para `shadow` com um deploy.
 
@@ -344,6 +366,7 @@ Produção segue a mesma ordem, cada passo com o OK do Milton. Voltar a checagem
 - O `contract` lê o segredo da empresa e cai no mapa antigo.
 - O gatilho `PreSignUp` recusa só a entrada pelo provedor.
 - O vínculo recusa a conta ligada a outra pessoa do mesmo pool, e `GET /suite/me` esconde o produto suspenso.
+- `GET /suite/apps` devolve os acessos da conta ligada, marca o acesso atual e devolve lista vazia para a pessoa sem vínculo.
 
 ## Riscos
 

@@ -1,15 +1,18 @@
 # Design: contrato reabre a assinatura e não duplica o evento
 
 **Status:** vigente
-**Data:** 2026-12-07
+**Data:** 2026-12-07, atualizado em 2026-12-19 com um contrato por reserva
 **Feature:** [airtestto #531](https://github.com/wmreis-labs/airtestto/issues/531)
 **Histórias:** [airtestto #532](https://github.com/wmreis-labs/airtestto/issues/532), [airtestto #533](https://github.com/wmreis-labs/airtestto/issues/533)
 **Tarefas:** [airtestto-docs #36](https://github.com/wmreis-labs/airtestto-docs/issues/36), [airtestto #534](https://github.com/wmreis-labs/airtestto/issues/534), [airtestto #535](https://github.com/wmreis-labs/airtestto/issues/535), [airtestto #536](https://github.com/wmreis-labs/airtestto/issues/536), [airtestto #537](https://github.com/wmreis-labs/airtestto/issues/537), [hostto #271](https://github.com/wmreis-labs/hostto/issues/271), [hostto #272](https://github.com/wmreis-labs/hostto/issues/272)
+**Um contrato por reserva:** feature [airtestto #624](https://github.com/wmreis-labs/airtestto/issues/624), histórias [#625](https://github.com/wmreis-labs/airtestto/issues/625), [#626](https://github.com/wmreis-labs/airtestto/issues/626) e [#627](https://github.com/wmreis-labs/airtestto/issues/627), tarefas [airtestto #622](https://github.com/wmreis-labs/airtestto/issues/622), [#628](https://github.com/wmreis-labs/airtestto/issues/628), [#629](https://github.com/wmreis-labs/airtestto/issues/629), [#630](https://github.com/wmreis-labs/airtestto/issues/630) e [airtestto-docs #55](https://github.com/wmreis-labs/airtestto-docs/issues/55)
 
 ## Objetivo
 
 1. O operador cancela o fluxo de assinatura no Autentique e o contrato volta para rascunho, editável, para gerar um novo envio. O id do documento cancelado e o progresso dele ficam guardados no contrato.
 2. A API recusa um segundo contrato em aberto para o mesmo imóvel com datas sobrepostas.
+3. O contrato pertence a uma reserva só, e a reserva a um contrato em aberto só. O vínculo fica gravado nos dois lados.
+4. Cancelar a reserva resolve o contrato dela: cancela o que não foi assinado e manda o assinado para revisão.
 
 ## Fora deste desenho
 
@@ -21,7 +24,8 @@
 ## Premissas
 
 - Evento, para o bloqueio, é o mesmo imóvel com período de datas sobreposto, de qualquer cliente.
-- Status que ocupam a data: `draft`, `confirmed_by_client`, `declined_by_client`, `sent_for_signature`, `signed`. Só `cancelled` libera.
+- Status que ocupam a data: `draft`, `confirmed_by_client`, `sent_for_signature`, `signed`. `cancelled` e `declined_by_client` liberam (#627). Voltar um contrato recusado para um status em aberto, por `update` ou pelo envio para assinatura, passa de novo pelo bloqueio.
+- Contrato assinado nunca é cancelado automaticamente: apagar o documento assinado no Autentique não tem volta.
 - Assinatura parcial na reabertura exige `confirm=true` no corpo.
 - O bloqueio vale daqui para frente. Conflitos já gravados só entram no script de listagem.
 
@@ -44,7 +48,48 @@ O botão "Cancelar este contrato" continua em `POST /contract/{id}/cancel` e dei
 3. O próprio contrato em edição não se bloqueia.
 4. Contra clique duplo, o create grava uma trava `LOCK#<tenant>#<propertyId>#<startDateYYYY-MM-DD>` em transação com o contrato. A trava tem TTL curto. Conflito na trava: 409.
 
+## Fluxo — contrato pertence a uma reserva
+
+1. O front gera o contrato a partir da reserva e manda `eventId` no `POST /contract`.
+2. O serviço confere a reserva: do mesmo tenant, ativa (`RESERVA` ou `PRE_RESERVA`, não cancelada), do mesmo imóvel e com período sobreposto ao do contrato.
+3. Se a reserva já aponta para um contrato em aberto: 409 `reservation_has_contract` com o id dele. O front oferece abrir esse contrato. Contrato cancelado ou recusado na reserva pode ser trocado.
+4. O serviço grava numa só `TransactWrite` a trava do imóvel, o contrato com `eventId` e `contractId` na reserva, com a condição de que a reserva ainda tenha o mesmo `contractId` lido no passo 3. Se outra requisição vinculou antes: 409 `reservation_has_contract`.
+5. Sem `eventId`, a criação segue o caminho anterior, sem vínculo. O Hostto passa a sempre mandar a reserva.
+6. Vincular um contrato existente usa a rota do painel (`?operation=link-contract` na reserva). Ela recusa contrato ligado a outra reserva ativa, grava `eventId` no contrato e tira o `eventId` do contrato que saiu da reserva.
+7. Contratos antigos recebem `eventId` pelo script `vincular-reserva-contrato.ts` quando uma reserva só aponta para eles. Mais de uma reserva para o mesmo contrato é só listada.
+
+## Fluxo — reserva cancelada
+
+Quando a reserva passa para `cancelled` e tem `contractId`, o serviço de calendário trata o contrato:
+
+| Status do contrato | O que acontece |
+| --- | --- |
+| `draft`, `confirmed_by_client`, `declined_by_client` | Contrato `cancelled`, `cancelReason = reservation_cancelled` |
+| `sent_for_signature` | Apaga o documento pendente no Autentique e cancela. Falha no Autentique: o contrato fica como está e ganha `reviewReason` |
+| `signed` | Não cancela nem apaga. Ganha `reviewReason = reservation_cancelled` |
+| `cancelled` ou sem contrato | Nada |
+
+Cada escrita no contrato tem a condição de que o status ainda seja o lido. Falha no contrato não desfaz o cancelamento da reserva: fica no log e a reserva aparece no painel. O painel de pendências passa a incluir reserva cancelada com contrato em aberto, em revisão, com o aviso "Reserva cancelada com contrato assinado" ou "Reserva cancelada com contrato em aberto". O script `contrato-de-reserva-cancelada.ts` aplica a mesma regra às reservas já canceladas: simula por padrão e grava só com `--apply`.
+
+## Fluxo — cancelar contrato duplicado
+
+Para limpar duplicados antigos (#622), `cancelAsDuplicate` cancela um contrato em aberto indicando o contrato que fica. Exige os dois do mesmo tenant e imóvel, com datas sobrepostas, e o que fica não pode estar cancelado. Não chama o Autentique, então o documento assinado do duplicado continua lá. Grava `cancelReason = duplicate` e `duplicateOf`. Não tem rota HTTP: roda pelo script `cancelar-duplicados-contrato.ts`, que simula por padrão.
+
 ## Contrato
+
+### `POST /contract` com `eventId`
+
+Corpo igual ao de antes, com `eventId` opcional (UUID da reserva).
+
+| Resposta | Quando |
+| --- | --- |
+| 201 | Criou e vinculou nos dois lados |
+| 404 | Reserva inexistente ou de outro tenant |
+| 422 `reservation_inactive` | Reserva cancelada ou de outro tipo |
+| 422 `reservation_mismatch` | Imóvel ou período diferentes dos do contrato |
+| 409 `reservation_has_contract` | A reserva já tem contrato em aberto; `details.contractId` traz o id |
+| 409 `property_conflict` | Outro contrato em aberto no imóvel e data |
+
 
 ### `POST /contract/{id}/reopen-signature`
 
@@ -128,6 +173,16 @@ No item do contrato:
 
 O índice `autentiqueDocumentId-index` só aponta o documento atual. Depois da limpeza, o webhook `document.deleted` do id antigo não acha o contrato (ou acha outro, se o id for reutilizado — o Autentique não reutiliza UUID) e não cancela o rascunho. Teste obrigatório: evento atrasado com o id antigo e contrato em `draft` permanece `draft`.
 
+Campos novos no contrato (2026-12-19):
+
+| Campo | Quando |
+| --- | --- |
+| `eventId` | Reserva do contrato. Gravado na criação com `eventId`, no vínculo pelo painel e pela migração |
+| `cancelReason` | `duplicate` ou `reservation_cancelled` |
+| `duplicateOf` | Contrato que ficou no lugar do duplicado |
+| `cancelledAt`, `cancelledBy` | Quando e por quem foi cancelado por essas regras |
+| `reviewReason`, `reviewDetail` | Contrato que pede decisão do operador, por exemplo reserva cancelada com contrato assinado |
+
 Trava de criação (item separado ou SK no mesmo tenant, a critério da implementação no pacote):
 
 - PK/SK suficientes para `TransactWrite` com o Put do contrato.
@@ -140,3 +195,5 @@ Trava de criação (item separado ou SK no mesmo tenant, a critério da implemen
 - Clique duplo no create: mitigado pela trava; update e reopen só consultam.
 - Conflitos já existentes: o script de listagem (#537) não altera dado; o operador resolve caso a caso.
 - Assinatura parcial apagada no Autentique: irreversível; a tela exige confirmação reforçada.
+- Reserva cancelada com contrato aguardando assinatura apaga o pedido no Autentique sem volta. A tela avisa antes de cancelar a reserva.
+- Contrato sem `eventId` (criado fora da reserva ou antes da migração) não é protegido pela regra de uma reserva: o bloqueio por imóvel e data continua valendo para ele.

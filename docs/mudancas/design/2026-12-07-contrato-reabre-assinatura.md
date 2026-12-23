@@ -1,11 +1,12 @@
 # Design: contrato reabre a assinatura e não duplica o evento
 
 **Status:** vigente
-**Data:** 2026-12-07, atualizado em 2026-12-19 com um contrato por reserva
+**Data:** 2026-12-07, atualizado em 2026-12-19 com um contrato por reserva e em 2026-12-23 com o encerramento de contrato assinado
 **Feature:** [airtestto #531](https://github.com/wmreis-labs/airtestto/issues/531)
 **Histórias:** [airtestto #532](https://github.com/wmreis-labs/airtestto/issues/532), [airtestto #533](https://github.com/wmreis-labs/airtestto/issues/533)
 **Tarefas:** [airtestto-docs #36](https://github.com/wmreis-labs/airtestto-docs/issues/36), [airtestto #534](https://github.com/wmreis-labs/airtestto/issues/534), [airtestto #535](https://github.com/wmreis-labs/airtestto/issues/535), [airtestto #536](https://github.com/wmreis-labs/airtestto/issues/536), [airtestto #537](https://github.com/wmreis-labs/airtestto/issues/537), [hostto #271](https://github.com/wmreis-labs/hostto/issues/271), [hostto #272](https://github.com/wmreis-labs/hostto/issues/272)
 **Um contrato por reserva:** feature [airtestto #624](https://github.com/wmreis-labs/airtestto/issues/624), histórias [#625](https://github.com/wmreis-labs/airtestto/issues/625), [#626](https://github.com/wmreis-labs/airtestto/issues/626) e [#627](https://github.com/wmreis-labs/airtestto/issues/627), tarefas [airtestto #622](https://github.com/wmreis-labs/airtestto/issues/622), [#628](https://github.com/wmreis-labs/airtestto/issues/628), [#629](https://github.com/wmreis-labs/airtestto/issues/629), [#630](https://github.com/wmreis-labs/airtestto/issues/630) e [airtestto-docs #55](https://github.com/wmreis-labs/airtestto-docs/issues/55)
+**Encerrar contrato assinado:** feature [airtestto #677](https://github.com/wmreis-labs/airtestto/issues/677), história [#678](https://github.com/wmreis-labs/airtestto/issues/678), tarefas [airtestto #679](https://github.com/wmreis-labs/airtestto/issues/679) e [airtestto-docs #61](https://github.com/wmreis-labs/airtestto-docs/issues/61)
 
 ## Objetivo
 
@@ -13,10 +14,11 @@
 2. A API recusa um segundo contrato em aberto para o mesmo imóvel com datas sobrepostas.
 3. O contrato pertence a uma reserva só, e a reserva a um contrato em aberto só. O vínculo fica gravado nos dois lados.
 4. Cancelar a reserva resolve o contrato dela: cancela o que não foi assinado e manda o assinado para revisão.
+5. O operador encerra um contrato assinado, com motivo, e libera a data. O documento assinado continua no Autentique.
 
 ## Fora deste desenho
 
-- Reabrir contrato já assinado (`signed`).
+- Reabrir ou editar contrato já assinado (`signed`). Para trocar a data, o contrato é encerrado e outro é gerado e assinado.
 - Alterar o fluxo público de prévia (Aceitar / Recusar).
 - Migrar ou corrigir conflitos já existentes em produção: só listar.
 - Tela do Hostto: fica no design do front quando houver; este doc descreve o serviço.
@@ -71,6 +73,18 @@ Quando a reserva passa para `cancelled` e tem `contractId`, o serviço de calend
 
 Cada escrita no contrato tem a condição de que o status ainda seja o lido. Falha no contrato não desfaz o cancelamento da reserva: fica no log e a reserva aparece no painel. O painel de pendências passa a incluir reserva cancelada com contrato em aberto, em revisão, com o aviso "Reserva cancelada com contrato assinado" ou "Reserva cancelada com contrato em aberto". O script `contrato-de-reserva-cancelada.ts` aplica a mesma regra às reservas já canceladas: simula por padrão e grava só com `--apply`.
 
+## Fluxo — encerrar contrato assinado
+
+Serve para troca de data, desistência do cliente ou outro motivo depois da assinatura.
+
+1. O front chama `POST /contract/{id}/close` com o motivo. A empresa vem da sessão.
+2. O serviço exige `status = signed`. Outro status: 409.
+3. O serviço grava `status = cancelled`, o motivo em `cancelReason` e `statusReason`, `cancelledAt` e `cancelledBy`, e remove `reviewReason` e `reviewDetail`. A escrita tem a condição de que o status ainda seja `signed`.
+4. O Autentique não é chamado, e a função não recebe o segredo dele. O documento assinado e o `autentiqueDocumentId` ficam como histórico.
+5. A data fica livre para outro contrato, e a reserva que apontava para o contrato encerrado aceita um contrato novo, que precisa de nova assinatura.
+
+A reserva não muda. Não há rota para desfazer. `POST /contract/{id}/cancel` continua apagando o documento no Autentique e a tela só o oferece antes da assinatura.
+
 ## Fluxo — cancelar contrato duplicado
 
 Para limpar duplicados antigos (#622), `cancelAsDuplicate` cancela um contrato em aberto indicando o contrato que fica. Exige os dois do mesmo tenant e imóvel, com datas sobrepostas, e o que fica não pode estar cancelado. Não chama o Autentique, então o documento assinado do duplicado continua lá. Grava `cancelReason = duplicate` e `duplicateOf`. Não tem rota HTTP: roda pelo script `cancelar-duplicados-contrato.ts`, que simula por padrão.
@@ -106,6 +120,21 @@ Corpo igual ao de antes, com `eventId` opcional (UUID da reserva).
 | 409 `partial_signature` | Há assinatura parcial e falta `confirm: true` |
 | 409 `property_conflict` | Outro contrato em aberto no imóvel/data (regra do bloqueio) |
 | 502 | Autentique falhou ao apagar |
+
+### `POST /contract/{id}/close`
+
+```json
+{ "reason": "date_change", "note": "texto opcional, até 400 caracteres" }
+```
+
+`reason`: `date_change`, `client_withdrawal` ou `other`. Com `other`, `note` é obrigatória.
+
+| Resposta | Quando |
+| --- | --- |
+| 200 `{ "id", "status": "cancelled", "cancelReason", "statusReason", "cancelledAt", "cancelledBy" }` | Encerrou |
+| 400 | Id ausente, corpo ou motivo inválido |
+| 404 | Contrato inexistente ou de outra empresa |
+| 409 `status` | Não está em `signed`, ou mudou durante a gravação |
 
 ### Conflito de imóvel/data (create, update, reopen)
 
@@ -178,7 +207,7 @@ Campos novos no contrato (2026-12-19):
 | Campo | Quando |
 | --- | --- |
 | `eventId` | Reserva do contrato. Gravado na criação com `eventId`, no vínculo pelo painel e pela migração |
-| `cancelReason` | `duplicate` ou `reservation_cancelled` |
+| `cancelReason` | `duplicate`, `reservation_cancelled` ou, no encerramento, `date_change`, `client_withdrawal` e `other` |
 | `duplicateOf` | Contrato que ficou no lugar do duplicado |
 | `cancelledAt`, `cancelledBy` | Quando e por quem foi cancelado por essas regras |
 | `reviewReason`, `reviewDetail` | Contrato que pede decisão do operador, por exemplo reserva cancelada com contrato assinado |

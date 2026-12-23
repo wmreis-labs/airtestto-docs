@@ -432,6 +432,34 @@ paths:
           description: "Resposta da função cancelContractToSignature"
         '401':
           description: Sem sessão
+  "/contract/{id}/close":
+    post:
+      operationId: "closeSignedContract"
+      summary: "closeSignedContract"
+      description: "Exige sessão. Função closeSignedContract."
+      tags:
+        - "API principal"
+      parameters:
+        - in: path
+          name: "id"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função closeSignedContract"
+        '401':
+          description: Sem sessão
   "/contract/{id}/confirm-public-access":
     post:
       operationId: "confirmPublicAccess"
@@ -1615,6 +1643,38 @@ paths:
       responses:
         '200':
           description: "Resposta da função getFilesByEntityAndReference"
+        '401':
+          description: Sem sessão
+    delete:
+      operationId: "deleteFileByReference"
+      summary: "deleteFileByReference"
+      description: "Exige sessão. Função deleteFileByReference."
+      tags:
+        - "API principal"
+      parameters:
+        - in: path
+          name: "entity"
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: "referenceId"
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: x-tenant
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "Resposta da função deleteFileByReference"
         '401':
           description: Sem sessão
   "/storage/confirm-upload":

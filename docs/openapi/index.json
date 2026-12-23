@@ -3,7 +3,7 @@
     "slug": "api",
     "title": "API principal",
     "file": "api.yaml",
-    "routes": 73
+    "routes": 75
   },
   {
     "slug": "assistant",

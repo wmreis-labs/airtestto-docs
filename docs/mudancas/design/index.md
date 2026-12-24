@@ -39,6 +39,7 @@ Estes textos nasceram como desenho de contrato, antes desta prateleira existir. 
 
 | Desenho | Status | Página |
 | --- | --- | --- |
+| Pedido conversacional (sales) | Rascunho | [Pedido conversacional](2026-11-02-pedido-conversacional-sales.md) |
 | Envelope e tipos de evento CQRS | Vigente | [Contratos de evento](../../arquitetura/cqrs-eventos.md) |
 | Contrato de viabilidade do flipping | Vigente | [Contrato](../../flipping/contrato.md) |
 | Leitura do feasibility legado | Vigente | [Migração](../../flipping/migracao-legado.md) |
@@ -61,6 +62,7 @@ Estes textos nasceram como desenho de contrato, antes desta prateleira existir. 
 | Atributos do cadastro | Vigente | [Atributos do cadastro](2026-10-11-atributos-cadastro.md) |
 | Acesso ao DynamoDB | Vigente | [Acesso ao DynamoDB](2026-10-12-acesso-dynamodb.md) |
 | Fases do acesso ao DynamoDB | Vigente | [Fases do acesso](2026-10-13-fases-acesso-dynamodb.md) |
+| Tenant nas tabelas do Hostto | Vigente | [Tenant nas tabelas do Hostto](2026-11-17-tenant-nas-tabelas-do-hostto.md) |
 | Módulo de caixa no admin | Vigente | [Admin](https://wmreis-labs.github.io/admin-docs/mudancas/design/2026-09-27-caixa-admin/) |
 
 O [changelog](../../flipping/changelog.md) e o [aceite](../../flipping/aceite.md) do flipping registram a entrega desse desenho, não uma decisão nova.

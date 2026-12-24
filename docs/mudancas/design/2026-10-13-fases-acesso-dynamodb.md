@@ -11,7 +11,7 @@ Cada fatia abaixo vira uma issue. A issue implementa uma fase, com teste, e pode
 
 ## Fora deste desenho
 
-Não há PRD: a tela não muda. `page` e `total` continuam na resposta HTTP. `GET /orders/summary` e `GET /orders/aggregate` continuam no Athena. Property não ganha GSI de tenant. Lista de produto por status fica de fora até existir índice dessa pergunta. Projeção curta de `SalesOrder` e `FinancialEntry` espera `ConsumedCapacity`. A carga de índice novo não entra no mesmo pull request do caixa. Não nasce classe de CRUD.
+Não há PRD: a tela não muda. `page` e `total` continuam na resposta HTTP. `GET /orders/summary` e `GET /orders/aggregate` continuam no Athena. Lista de produto por status fica de fora até existir índice dessa pergunta. As issues desta página permanecem como foram entregues. Trabalho novo de tenant segue o [ADR de 17/11](https://wmreis-labs.github.io/wmreis-docs/mudancas/adr/2026-11-17-tenant-em-toda-leitura/) e o desenho [Tenant nas tabelas do Hostto](2026-11-17-tenant-nas-tabelas-do-hostto.md). Projeção curta de `SalesOrder` e `FinancialEntry` espera `ConsumedCapacity`. A carga de índice novo não entra no mesmo pull request do caixa. Não nasce classe de CRUD.
 
 ## Fluxo
 

@@ -45,4 +45,4 @@ Decisão de um produto ou contrato: prefixo do contexto, como `zesalgados-` ou `
 
 Os três contratos de PDV estavam nos pacotes compartilhados, sem data no original.
 
-Decisão que também obriga um front fica no [wmreis-docs](https://wmreis-labs.github.io/wmreis-docs/mudancas/adr/). A decisão da interface do Zé Salgados fica no [zesalgados-docs](https://wmreis-labs.github.io/zesalgados-docs/mudancas/adr/2026-04-01-arquitetura-por-pacotes/).
+Decisão que também obriga um front fica no [wmreis-docs](https://wmreis-labs.github.io/wmreis-docs/mudancas/adr/). A de 17/11, [tenant em toda leitura](https://wmreis-labs.github.io/wmreis-docs/mudancas/adr/2026-11-17-tenant-em-toda-leitura/), é uma delas. A decisão da interface do Zé Salgados fica no [zesalgados-docs](https://wmreis-labs.github.io/zesalgados-docs/mudancas/adr/2026-04-01-arquitetura-por-pacotes/).

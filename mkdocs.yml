@@ -103,6 +103,8 @@ nav:
           - Atributos do cadastro: mudancas/design/2026-10-11-atributos-cadastro.md
           - Acesso ao DynamoDB: mudancas/design/2026-10-12-acesso-dynamodb.md
           - Fases do acesso: mudancas/design/2026-10-13-fases-acesso-dynamodb.md
+          - Pedido conversacional: mudancas/design/2026-11-02-pedido-conversacional-sales.md
+          - Tenant nas tabelas do Hostto: mudancas/design/2026-11-17-tenant-nas-tabelas-do-hostto.md
           - Chave de serviço: mudancas/design/2026-11-25-chave-de-servico.md
           - Contrato pelo WhatsApp do ATO: mudancas/design/2026-12-01-contrato-pelo-whatsapp-do-ato.md
           - Contrato reabre a assinatura: mudancas/design/2026-12-07-contrato-reabre-assinatura.md
